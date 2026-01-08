@@ -1,12 +1,25 @@
-const BASE_URL = "https://pokeapi.co/api/v2";
+import api from "./axios";
 
-export async function getPokemonList(limit = 20, offset = 0) {
-  const res = await fetch(`${BASE_URL}/pokemon?limit=${limit}&offset=${offset}`);
-  const data = await res.json();
-  return data.results; // [{ name, url }]
-}
+// 🔹 Get pokemon list (name + url)
+export const getPokemonList = async (limit = 20, offset = 0) => {
+  try {
+    const res = await api.get("/pokemon", {
+      params: { limit, offset },
+    });
+    return res.data.results;
+  } catch (err) {
+    console.error("getPokemonList error", err);
+    return [];
+  }
+};
 
-export async function getPokemonDetails(name) {
-  const res = await fetch(`${BASE_URL}/pokemon/${name}`);
-  return await res.json();
-}
+// 🔹 Get pokemon full detail
+export const getPokemonDetails = async (nameOrId) => {
+  try {
+    const res = await api.get(`/pokemon/${nameOrId}`);
+    return res.data;
+  } catch (err) {
+    console.error("getPokemonDetails error", err);
+    return null;
+  }
+};

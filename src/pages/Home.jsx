@@ -5,6 +5,7 @@ import PokemonModal from "../components/PokemonModal";
 import SearchBar from "../components/SearchBar";
 import TypeFilter from "../components/TypeFilter";
 import useFavorites from "../hook/useFavorites";
+import { useRef } from "react";
 
 
 export default function Home() {
@@ -15,6 +16,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [showFavorites, setShowFavorites] = useState(false);
   const { favorites, toggleFavorite, isFavorite } = useFavorites();
+  const loadMoreRef = useRef(null);
   
   const LIMIT = 20;
 
@@ -50,9 +52,23 @@ export default function Home() {
 };
 
 
-  useEffect(() => {
-  loadPokemons();
-}, []);
+useEffect(() => {
+  if (!loadMoreRef.current) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        loadPokemons();
+      }
+    },
+    { threshold: 1 }
+  );
+
+  observer.observe(loadMoreRef.current);
+
+  return () => observer.disconnect();
+}, [loadPokemons]);
+
 
 
   // 🔍 Search + 🧪 Type filter
@@ -122,7 +138,7 @@ const filteredPokemons = pokemons.filter((p) => {
         />
       )}
 
-      {hasMore && (
+      {/* {hasMore && (
       <div className="flex justify-center mt-6">
         <button
           onClick={loadPokemons}
@@ -132,7 +148,20 @@ const filteredPokemons = pokemons.filter((p) => {
           {loadingMore ? "Loading..." : "Load More"}
         </button>
       </div>
+    )} */}
+    {hasMore && (
+      <div
+        ref={loadMoreRef}
+        className="h-10 flex items-center justify-center"
+      >
+        {loadingMore && (
+          <span className="text-gray-500 text-sm">
+            Loading more Pokémon...
+          </span>
+        )}
+      </div>
     )}
+
 
     </div>
   );
